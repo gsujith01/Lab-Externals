@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Online Course Enrollment Management System</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 720px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      line-height: 1.5;
+    }
+    .controls {
+      margin-bottom: 1.5rem;
+    }
+    select {
+      padding: 0.4rem 0.6rem;
+      font-size: 1rem;
+    }
+    .summary-list {
+      background: #f6f8fa;
+      padding: 1rem 1.5rem;
+      border-radius: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+    th, td {
+      border: 1px solid #d0d7de;
+      padding: 0.5rem 0.75rem;
+      text-align: left;
+    }
+    th {
+      background: #f0f4f8;
+    }
+  </style>
+</head>
+<body>
+  <h1>Online Course Enrollment Management System</h1>
+
+  <div class="controls">
+    <label for="departmentSelect"><strong>Select Department:</strong></label>
+    <select id="departmentSelect">
+      <option value="CSE" selected>CSE</option>
+      <option value="IT">IT</option>
+    </select>
+  </div>
+
+  <ul id="summaryOutput" class="summary-list"></ul>
+
+  <h2>Filtered Student Records</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Student Name</th>
+        <th>Roll Number</th>
+        <th>Course Name</th>
+        <th>Department</th>
+        <th>Status</th>
+      </tr>
+    </thead>
+    <tbody id="recordsBody"></tbody>
+  </table>
+
+  <script>
+    // (a) Array of Objects Creation
+    const enrollments = [
+      { studentName: "Arun", rollNumber: "101", courseName: "JavaScript", department: "CSE", status: "Enrolled" },
+      { studentName: "Priya", rollNumber: "102", courseName: "React JS", department: "CSE", status: "Enrolled" },
+      { studentName: "Kumar", rollNumber: "103", courseName: "JavaScript", department: "CSE", status: "Pending" },
+      { studentName: "Divya", rollNumber: "104", courseName: "Python", department: "IT", status: "Enrolled" },
+      { studentName: "Ravi", rollNumber: "105", courseName: "Python", department: "IT", status: "Enrolled" }
+    ];
+
+    // (b.1) filter(): Retrieve students belonging to a selected department
+    function getStudentsByDepartment(records, dept) {
+      return records.filter((item) => item.department === dept);
+    }
+
+    // (b.2) map(): Get student names for a particular course (within the filtered/selected set)
+    function getStudentNamesByCourse(records, course) {
+      return records
+        .filter((item) => item.courseName === course)
+        .map((item) => item.studentName);
+    }
+
+    // (b.3) reduce(): Count students with status "Enrolled" in a particular course
+    function countEnrolledInCourse(records, course) {
+      return records.reduce((count, item) => {
+        if (item.courseName === course && item.status === "Enrolled") {
+          return count + 1;
+        }
+        return count;
+      }, 0);
+    }
+
+    // (c) Dynamic Output Display
+    function renderEnrollmentView(selectedDept) {
+      const deptRecords = getStudentsByDepartment(enrollments, selectedDept);
+      const allDeptNames = deptRecords.map((item) => item.studentName);
+
+      // Highlight "JavaScript" for CSE (matching the example output) or first course in department
+      const targetCourse = selectedDept === "CSE"
+        ? "JavaScript"
+        : (deptRecords[0]?.courseName || "JavaScript");
+
+      const courseStudentNames = getStudentNamesByCourse(deptRecords, targetCourse);
+      const enrolledCount = countEnrolledInCourse(deptRecords, targetCourse);
+
+      const summaryList = document.getElementById("summaryOutput");
+      summaryList.innerHTML = `
+        <li><strong>Selected Department:</strong> ${selectedDept}</li>
+        <li><strong>Students:</strong> ${allDeptNames.join(", ") || "None"}</li>
+        <li><strong>${targetCourse} Students:</strong> ${courseStudentNames.join(", ") || "None"}</li>
+        <li><strong>Total Enrolled in ${targetCourse}:</strong> ${enrolledCount}</li>
+      `;
+
+      const recordsBody = document.getElementById("recordsBody");
+      recordsBody.innerHTML = deptRecords
+        .map(
+          (rec) => `
+          <tr>
+            <td>${rec.studentName}</td>
+            <td>${rec.rollNumber}</td>
+            <td>${rec.courseName}</td>
+            <td>${rec.department}</td>
+            <td>${rec.status}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    const departmentSelect = document.getElementById("departmentSelect");
+    departmentSelect.addEventListener("change", (event) => {
+      renderEnrollmentView(event.target.value);
+    });
+
+    // Initial render
+    renderEnrollmentView(departmentSelect.value);
+  </script>
+</body>
+</html>
